@@ -1,0 +1,5 @@
+[
+  {"present": true, "category": "Display", "code": 0},
+  {"present": true, "category": "Bluetooth", "code": 22},
+  {"present": true, "category": "USB", "code": 0}
+]

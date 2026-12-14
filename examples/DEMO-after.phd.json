@@ -1,0 +1,116 @@
+{
+  "format": "pc-health-desk/1",
+  "demo": true,
+  "utc": "2026-12-13T12:00:00+00:00",
+  "checks": {
+    "System information": {
+      "coverage": "Complete",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {}
+    },
+    "Disk space": {
+      "coverage": "Complete",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {
+        "free_mib": 43008,
+        "space_level": 0
+      }
+    },
+    "Crash and shutdown history": {
+      "coverage": "Complete",
+      "severity": "Problem",
+      "alerts": 1,
+      "metrics": {
+        "bugchecks": 2,
+        "restarts": 1
+      }
+    },
+    "Performance sample": {
+      "coverage": "Complete",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {}
+    },
+    "Physical disk health": {
+      "coverage": "Partial",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {}
+    },
+    "Temperatures and fans": {
+      "coverage": "Complete",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {}
+    },
+    "Battery": {
+      "coverage": "Complete",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {}
+    },
+    "Windows event history": {
+      "coverage": "Complete",
+      "severity": null,
+      "alerts": 0,
+      "metrics": {}
+    },
+    "Device Manager": {
+      "coverage": "Complete",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {
+        "missing_drivers": 0,
+        "disabled": 1
+      }
+    },
+    "Windows Update and restart": {
+      "coverage": "Partial",
+      "severity": null,
+      "alerts": 0,
+      "metrics": {
+        "restart_flags": 0
+      }
+    },
+    "Defender protection": {
+      "coverage": "Complete",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {}
+    },
+    "System integrity history": {
+      "coverage": "Complete",
+      "severity": null,
+      "alerts": 0,
+      "metrics": {}
+    },
+    "Windows services": {
+      "coverage": "Complete",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {}
+    },
+    "Startup entries": {
+      "coverage": "Complete",
+      "severity": null,
+      "alerts": 0,
+      "metrics": {
+        "entries": 4
+      }
+    },
+    "Local adapters": {
+      "coverage": "Complete",
+      "severity": null,
+      "alerts": 0,
+      "metrics": {}
+    },
+    "External connectivity": {
+      "coverage": "Complete",
+      "severity": "OK",
+      "alerts": 0,
+      "metrics": {}
+    }
+  }
+}

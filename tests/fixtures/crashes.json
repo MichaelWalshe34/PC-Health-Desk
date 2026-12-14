@@ -1,0 +1,10 @@
+{
+  "events": [
+    {"utc": "2026-12-10T04:16:11Z", "provider": "Microsoft-Windows-WER-SystemErrorReporting", "id": 1001, "code": "0x0000009F"},
+    {"utc": "2026-12-10T04:15:40Z", "provider": "Microsoft-Windows-Kernel-Power", "id": 41},
+    {"utc": "2026-11-19T07:28:35Z", "provider": "Microsoft-Windows-WER-SystemErrorReporting", "id": 1001, "code": "0x0000009F"}
+  ],
+  "dumps": [
+    {"utc": "2026-12-10T04:14:40Z", "name": "121026-1234-01.dmp", "size": 262144}
+  ]
+}

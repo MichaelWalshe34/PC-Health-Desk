@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PC Health Desk · A Windows support case</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f5;color:#142d40;font:16px/1.54 "Segoe UI",sans-serif}
+main,header,footer{max-width:1050px;margin:auto;padding:0 30px}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-block:20px;font-weight:700}.brand{letter-spacing:-.6px;font-size:21px}
+.mark{font:bold 21px monospace;color:#006753;margin-right:10px}
+.tag,.chip{font-weight:700;font-size:13px;display:inline-block;border-radius:5px;padding:4px 9px;color:#704000;background:#ffe8b5}
+.hero{background:#102d43;color:white;border-radius:16px;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:38px;gap:36px;border-top:5px solid #38c7b1}
+.kicker,.step{font-weight:700;letter-spacing:1.6px;font-size:12px;color:#006b5a;text-transform:uppercase}
+.hero .kicker{color:#7be6d1}h1{font-size:clamp(34px,4.1vw,49px);letter-spacing:-1.9px;line-height:1.08;margin:14px 0 18px}
+h2{font-size:26px;line-height:1.22;letter-spacing:-.7px;margin:6px 0 12px}h3{font-size:17px;margin:6px 0}
+p{margin:6px 0 12px}.hero p{color:#d9e7ed;margin-bottom:0}.ticket{border:1px solid #547082;background:#183a52;padding:20px 22px;border-radius:11px}
+.ticket p{font-size:14px}.ticket .line+.line{margin-top:16px}
+.problem{background:#ffdedf;color:#8d142d}.good{background:#d1f4e7;color:#05553e}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;padding:17px 0 0}
+a{font-weight:600;color:#006557;text-underline-offset:4px;font-size:14px}
+section{background:white;border:1px solid #d4dfe6;border-radius:13px;margin:18px 0;padding:26px 30px;scroll-margin:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.intro{color:#445f70}
+aside{padding:12px 18px;border-left:4px solid #008374;background:#eaf7f4;margin-top:15px}
+.scroll{overflow:auto}table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:650;padding:10px 0 6px}th,td{text-align:left;padding:8px;border-bottom:1px solid #dce6ea;vertical-align:top}th{background:#eff4f7}
+.meters{padding:17px 21px;background:#f1f6f8;border-radius:9px}
+.track{height:12px;background:#d6e3ea;overflow:hidden;border-radius:8px;margin:7px 0 15px}
+.track span{display:block;height:100%;border-radius:8px;background:#be6b00}.track .after{background:#007b65}
+small,footer{color:#486272;font-size:14px}footer{padding-bottom:24px}
+@media(max-width:740px){main,header,footer{padding-inline:12px}.hero,.grid{grid-template-columns:1fr;gap:12px}.hero,section{padding:20px}.scroll{overflow:auto}td{min-width:100px}}
+@media print{@page{margin:12mm}body{background:white;font-size:10pt}.hero,.ticket,.hero p,.hero .kicker{background:white;color:black}.hero{padding:12px}section{break-inside:avoid;margin:10px 0;padding:14px}.scroll{overflow:visible}nav{display:none}h1{font-size:24pt}h2{font-size:16pt}table{font-size:9pt}}
+</style></head>
+<body>
+<header><div class="brand"><span class="mark">[+]</span>PC Health Desk</div><span class="tag">DEMO — simulated data</span></header>
+<main>
+<div class="hero">
+<div><div class="kicker">Windows support case &nbsp; / &nbsp; 01</div>
+<h1>Why did the laptop restart?</h1>
+<p>A user reports sudden restarts and a storage warning. Which evidence should the support desk investigate first?</p></div>
+<div class="ticket"><div class="line"><b>Repeated stop errors</b><span class="chip problem">Problem</span></div>
+<p>Two verified Windows bugchecks in 30 days. Both recorded the same stop code.</p>
+<div class="line"><b>Space on the Windows volume</b><span class="chip">Warning</span></div>
+<p>20 GiB free out of 200 GiB. The readings do not establish a link between the two issues.</p></div>
+</div>
+<nav><a href="#triage">01 &nbsp; Triage</a><a href="#link">02 &nbsp; Connectivity</a><a href="#recheck">03 &nbsp; Follow-up</a><a href="#build">04 &nbsp; Engineering</a></nav>
+<section id="triage"><span class="step">01 &nbsp; / &nbsp; Evidence</span><h2>Start with the stop code</h2>
+<div class="grid"><div><h3>What Windows recorded</h3><p>Bugcheck records observed in 30 days · 2. Latest 2026-12-10 14:16:11+10:00 · WER 1001 · 0x0000009F.</p></div>
+<div><h3>What remains uncertain</h3><p>A driver, hardware instability or a system file problem could explain a stop error. The code alone cannot identify a defective component.</p></div></div>
+<div class="scroll"><table><caption>Recent history · latest 8</caption>
+        <thead><tr><th scope="col">Local time</th><th scope="col">Type</th><th scope="col">Evidence</th></tr></thead><tbody><tr><td>2026-12-10 14:16:11+10:00</td><td>Bugcheck</td><td>WER 1001 · 0x0000009F</td></tr><tr><td>2026-12-10 14:15:40+10:00</td><td>Restart</td><td>Kernel-Power 41</td></tr><tr><td>2026-12-10 14:14:40+10:00</td><td>Minidump</td><td>121026-1234-01.dmp · 262,144 bytes</td></tr><tr><td>2026-11-19 17:28:35+10:00</td><td>Bugcheck</td><td>WER 1001 · 0x0000009F</td></tr></tbody></table></div>
+<aside><b>Support decision</b> &nbsp; Compare the timestamps with recent changes. Escalate the recurring stop code with the timeline. A restart, a dump and a stop report may describe one incident.</aside></section>
+<section id="link"><span class="step">02 &nbsp; / &nbsp; Independent evidence</span><h2>One silent ping, three HTTPS replies</h2>
+<p class="intro">The fictional laptop has a connected Wi-Fi adapter. These simulated results show why a missing echo reply alone cannot establish an outage.</p>
+<div class="scroll"><table><caption>External checks · one attempt each</caption>
+        <thead><tr><th scope="col">Destination</th><th scope="col">DNS</th><th scope="col">HTTPS HEAD</th><th scope="col">ICMP</th></tr></thead><tbody><tr><td>www.microsoft.com</td><td>Resolved · 19 ms</td><td>HTTP 302 · 110 ms</td><td>No reply</td></tr><tr><td>www.cloudflare.com</td><td>Resolved · 14 ms</td><td>HTTP 200 · 78 ms</td><td>24 ms</td></tr><tr><td>www.google.com</td><td>Resolved · 8 ms</td><td>HTTP 200 · 65 ms</td><td>17 ms</td></tr></tbody></table></div>
+<p>The first site returned a redirect over an authenticated connection. ICMP may have been filtered. No destination is contacted when this page opens.</p></section>
+<section id="recheck"><span class="step">03 &nbsp; / &nbsp; Verification</span><h2>One warning cleared. One issue remains.</h2>
+<div class="grid"><div><p>In this example, the user backs up and moves recognised files. A second scan the next day shows 22 GiB more space. The project’s 30 GiB review target has been met.</p>
+<p>The earlier stop errors remain in the rolling history. Check for new timestamps and ask whether symptoms returned.</p></div>
+<div class="meters"><div class="line"><b>Earlier</b><b>20 GiB · 10%</b></div><div class="track"><span style="width:10%"></span></div>
+<div class="line"><b>Later</b><b>42 GiB · 21%</b></div><div class="track"><span class="after" style="width:21%"></span></div><small>Free share of the 200 GiB Windows volume</small></div></div>
+<div class="scroll"><table><caption>Finding follow-up</caption>
+        <thead><tr><th scope="col">Check</th><th scope="col">Earlier</th><th scope="col">Later</th><th scope="col">Assessment</th></tr></thead><tbody><tr><td>Disk space</td><td>Warning × 1</td><td>OK</td><td>Resolved · Windows space rule cleared</td></tr><tr><td>Crash and shutdown history</td><td>Problem × 1</td><td>Problem × 1</td><td>Still flagged</td></tr></tbody></table></div><div class="scroll"><table><caption>Changed measurements</caption>
+        <thead><tr><th scope="col">Measurement</th><th scope="col">Earlier</th><th scope="col">Later</th></tr></thead><tbody><tr><td>Windows free space</td><td>20.00 GiB</td><td>42.00 GiB</td></tr><tr><td>Windows space rule</td><td>Warning</td><td>OK</td></tr></tbody></table></div>
+</section>
+<section id="build"><span class="step">04 &nbsp; / &nbsp; Project walkthrough</span><h2>How the support tool works</h2>
+<div class="grid"><div><h3>Collect → interpret → explain</h3><p>Python reads selected Windows fields, validates each source and ranks the findings. The terminal and HTML use the same results. An unreadable log remains a coverage gap.</p>
+<h3>Privacy choices</h3><p>The default scan stays local. External probes require a separate prompt. Optional comparisons keep fixed labels and selected numbers, without personal paths or process names.</p></div>
+<div><h3>177 automated test cases</h3><p>The suite covers boundary values, denied access, untrusted text, recurring crashes, missing telemetry, network consent and incomplete follow-up scans. Network tests use substitutes.</p>
+<h3>Where the evidence ends</h3><p>Hardware support and permissions vary. A brief sample cannot establish sustained performance. The tool never installs drivers, changes Windows settings or executes repairs.</p></div></div>
+<aside><b>Interview takeaway</b> &nbsp; “I verified the storage change with a second measurement. I kept the restart investigation open because the storage result could not explain the stop errors.”</aside>
+</section></main>
+<footer><b>PC Health Desk · v4.0.0</b><span>Fictional case · Offline demonstration · No personal scan data</span></footer>
+</body></html>

@@ -1,0 +1,5 @@
+[
+  {"source": "Windows", "decikelvin": 3140, "kelvin": 314},
+  {"source": "LibreHardwareMonitor", "kind": "Temperature", "label": "CPU Package", "value": 51.5},
+  {"source": "LibreHardwareMonitor", "kind": "Fan", "label": "CPU Fan", "value": 1820}
+]

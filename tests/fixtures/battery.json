@@ -1,0 +1,6 @@
+[
+  {"source": "inventory", "desktop": false, "count": 1},
+  {"source": "design", "slot": 1, "value": 60000, "flags": 2147483648},
+  {"source": "full", "slot": 1, "value": 55200},
+  {"source": "cycles", "slot": 1, "value": 118}
+]

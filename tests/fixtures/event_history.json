@@ -1,0 +1,11 @@
+{
+  "system": [
+    {"utc":"2026-12-10T04:16:11Z","provider":"Microsoft-Windows-WER-SystemErrorReporting","id":1001,"level":2,"task":0,"version":1},
+    {"utc":"2026-12-10T04:15:40Z","provider":"Microsoft-Windows-Kernel-Power","id":41,"level":1,"task":63,"version":8},
+    {"utc":"2026-11-19T07:28:35Z","provider":"Microsoft-Windows-WER-SystemErrorReporting","id":1001,"level":2,"task":0,"version":1}
+  ],
+  "application": [
+    {"utc":"2026-12-10T06:20:00Z","provider":"Demo Application","id":123,"level":2,"code":"0x80070002","task":3,"version":1},
+    {"utc":"2026-11-27T09:30:00Z","provider":"Demo Application","id":123,"level":2,"code":"0x80070005","task":3,"version":1}
+  ]
+}

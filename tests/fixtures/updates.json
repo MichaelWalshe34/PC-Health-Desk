@@ -1,0 +1,6 @@
+[
+  {"source": "search", "id": 26, "count": 2, "utc": "2026-12-12T03:00:00Z"},
+  {"source": "ready", "empty": true},
+  {"source": "update", "present": false},
+  {"source": "servicing", "present": false}
+]

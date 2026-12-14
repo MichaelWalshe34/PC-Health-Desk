@@ -1,0 +1,11 @@
+[
+  {
+    "number": 0, "bus": 11, "size": 214748364800, "health": 0,
+    "predicted": false, "attributes": [{"id": 5, "current": 100}, {"id": 9, "current": 96}],
+    "hours": 1680, "wear": 4, "read": 0, "write": 0
+  },
+  {
+    "number": 1, "bus": 7, "size": 549755813888, "health": 0,
+    "predict_error": "unsupported", "counter_error": "unsupported"
+  }
+]

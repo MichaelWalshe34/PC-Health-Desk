@@ -1,0 +1,12 @@
+[
+  {"name":"RpcSs", "mode":"Auto", "state":"Running", "delayed":false, "trigger":false, "exit":0},
+  {"name":"DcomLaunch", "mode":"Auto", "state":"Running", "delayed":false, "trigger":false, "exit":0},
+  {"name":"EventLog", "mode":"Auto", "state":"Running", "delayed":false, "trigger":false, "exit":0},
+  {"name":"Winmgmt", "mode":"Auto", "state":"Running", "delayed":false, "trigger":false, "exit":0},
+  {"name":"Schedule", "mode":"Auto", "state":"Running", "delayed":false, "trigger":true, "exit":0},
+  {"name":"CryptSvc", "mode":"Auto", "state":"Running", "delayed":false, "trigger":true, "exit":0},
+  {"name":"BITS", "mode":"Manual", "state":"Stopped", "trigger":false, "exit":0},
+  {"name":"wuauserv", "mode":"Manual", "state":"Stopped", "trigger":true, "exit":0},
+  {"name":"Spooler", "mode":"Disabled", "state":"Stopped", "trigger":false, "exit":1077},
+  {"name":"WSearch", "mode":"Auto", "state":"Running", "delayed":true, "trigger":false, "exit":0}
+]

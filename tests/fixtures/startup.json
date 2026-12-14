@@ -1,0 +1,11 @@
+[
+  {"source":"user_run","entries":["Demo Notes","Demo Calendar"]},
+  {"source":"user_once","entries":[]},
+  {"source":"machine_run","entries":["Example Audio Manager"]},
+  {"source":"machine_once","entries":[]},
+  {"source":"legacy_run","entries":[]},
+  {"source":"legacy_once","entries":[]},
+  {"source":"Startup","entries":["Demo Board.lnk"]},
+  {"source":"CommonStartup","entries":[]},
+  {"source":"delay","name":"ExampleApp.exe","total":2100,"delay":550,"utc":"2026-12-10T04:10:00Z"}
+]

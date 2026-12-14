@@ -1,0 +1,4 @@
+[
+  {"kind": "wifi", "admin": 1, "state": 1, "media": 1, "bars": 4},
+  {"kind": "wired", "admin": 1, "state": 2, "media": 2}
+]

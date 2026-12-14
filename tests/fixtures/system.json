@@ -1,0 +1,9 @@
+[
+  {"source": "Windows", "edition": "Microsoft Windows 11 Pro", "build": "26100", "architecture": "64-bit", "boot": "2026-12-10T06:45:00Z"},
+  {"source": "Display version", "version": "24H2"},
+  {"source": "CPU", "cpu": "Example 8-Core Processor"},
+  {"source": "Graphics", "gpu": "Example Integrated Graphics"},
+  {"source": "Graphics", "gpu": "Example Discrete Graphics"},
+  {"source": "Memory", "ram": 17179869184},
+  {"source": "Motherboard", "maker": "Demo Computing", "model": "Sample Board A"}
+]

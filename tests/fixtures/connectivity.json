@@ -1,0 +1,5 @@
+[
+  {"target":"www.microsoft.com","dns":"ok","dns_ms":19,"https":302,"https_ms":110,"ping":"no_reply"},
+  {"target":"www.cloudflare.com","dns":"ok","dns_ms":14,"https":200,"https_ms":78,"ping":24},
+  {"target":"www.google.com","dns":"ok","dns_ms":8,"https":200,"https_ms":65,"ping":17}
+]
