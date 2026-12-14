@@ -1,0 +1,22 @@
+PC Health Desk 5.0.0
+Third-party components in the Windows desktop build
+
+The GUI dynamically links Qt 6.9.3, PySide6 Essentials and Shiboken 6.9.3,
+copyright The Qt Company Ltd and other contributors, under the GNU Lesser
+General Public License v3. See LGPL-3.0-only.txt and GPL-3.0-only.txt.
+
+The unmodified libraries are packaged with the application. You may modify
+and replace the libraries and reverse engineer the application to debug those
+changes. Rebuild with your replacement modules using the instructions in
+GUIDE.md. No signing key is required.
+
+Source and notices
+https://download.qt.io/archive/qt/6.9/6.9.3/
+https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.9.3
+https://doc.qt.io/qt-6.9/licenses-used-in-qt.html
+https://doc.qt.io/qtforpython-6.9/licenses.html
+https://github.com/MichaelWalshe34/PC-Health-Desk/tree/v5.0.0
+
+The build embeds the Python 3.13.2 interpreter. See PYTHON.txt.
+PyInstaller 6.22.3 bootloader exception and terms are in PYINSTALLER.txt.
+The installer uses NSIS. See NSIS.txt.

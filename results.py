@@ -4,7 +4,7 @@ from datetime import datetime
 import os
 import re
 
-VERSION = "4.0.0"
+VERSION = "5.0.0"
 SEVERITY = {"OK": 0, "Warning": 1, "Problem": 2}
 CONFIDENCE = {"Low": 1, "Medium": 2, "High": 3}
 

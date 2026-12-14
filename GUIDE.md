@@ -1,17 +1,28 @@
 # PC Health Desk user and technical guide
 
-**Version 4.0.0 · Windows 10/11 x64 target · Python 3.11+**
+**Version 5.0.0 · Windows 10/11 x64 target · Python 3.11+**
 
 Start with [the offline case walkthrough](PC-Health-Desk-Showcase.html). A fictional laptop has recurring stop errors and a space warning. Follow the evidence, explain why a missing ping is inconclusive and see which finding clears on the next visit. Open [the full example report](PC-Health-Desk-DEMO.html) for the ranked findings and all 16 checks. Both pages use fictional data. They have no scripts, external fonts or web requests.
 
-## Run on your own PC
+## Desktop app
 
-Use a normal Windows account. Extract the portable ZIP to a local folder or use the standalone **PC-Health-Desk.exe**. Double-click it to scan offline and save to the Windows Desktop. A standalone console waits for Enter before closing. Argument runs and redirected streams skip this final pause. You can also open PowerShell in the folder containing the EXE and use the following commands.
+Launch **PC-Health-Desk.exe** from Start or the portable folder. You can also run `PC-Health-Desk.exe --demo` for a self-contained fictional case. Use **Exit example** to return to your own session. The desktop and console editions use the same diagnostic code.
+
+1. **Overview** shows a rolling minute of local CPU and memory samples. The Windows volume bar shows space used. The number above it shows space free. These live readings use Windows system times, physical memory status and volume capacity. History begins empty and pauses while minimised. The Performance sample in a scan is a separate measurement with its own timestamps.
+2. **Run scan** starts a background worker. The progress bar advances as checks finish. **Stop scan** waits for the active check, discards the incomplete run and preserves the previous complete session. Navigating away does not cancel the scan.
+3. **Diagnostics** displays the evidence for each check. **Findings** explains priority, confidence, alternative explanations, how to verify changes and which sources were unavailable. Wide tables scroll horizontally.
+4. **Settings** includes live monitoring and animation controls. The motion preference initially follows Windows. All settings last for this session. External tests are disabled unless you enable the next-scan prompt and confirm the listed destinations. Choose No for local checks only, or Cancel to return without starting.
+5. Set an existing local **Export folder** in Settings. The default is %LOCALAPPDATA%. **Save report** creates an HTML file and offers to open it. **Save snapshot** on Overview stores a limited JSON record. The GUI writes neither automatically. A new completed scan replaces the previous in-memory scan. Close the app to discard unsaved results.
+6. **Compare** two snapshots in chronological order, then optionally save a comparison report. The built-in sample pair uses only fictional values. Example mode disables personal file selection in Compare.
+
+### Command-line use
+
+Use a normal Windows account. Open the installed application folder or extract the portable ZIP. Use **PC-Health-Desk-CLI.exe** for automation. Double-click it to scan offline and save to the Windows Desktop. A standalone console waits for Enter before closing. Argument runs and redirected streams skip this final pause. You can also open PowerShell in the folder containing the EXE and use the following commands.
 
 ~~~powershell
 $OutputDir = Join-Path $env:LOCALAPPDATA 'PC-Health-Desk\Reports'
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
-.\PC-Health-Desk.exe --output-dir "$OutputDir"
+.\PC-Health-Desk-CLI.exe --output-dir "$OutputDir"
 ~~~
 
 **For privacy, use the explicit local folder above if your Desktop syncs to the cloud.** A sync client can copy a local report independently of this application. The app warns on common sync folder names. Detection is best effort. Review any report before sharing. Model names, hardware combinations and timestamps may be identifying. Share the labelled demo for an interview.
@@ -20,14 +31,14 @@ Each run prints its summary first, then saves a new UTF-8 file such as **PC-Heal
 
 The Desktop comes from the Windows Known Folder API with verification disabled. UNC, mapped, ambiguous, offline and redirected link paths are refused before following them. Local Desktop redirection to an ordinary directory is supported. Some safe mounts, substituted drives and cloud placeholders are conservatively refused too. Use an existing, writable local directory without parent traversal or junctions. The scanner never creates that directory.
 
-## Optional features
+## Console options
 
 ### Check external connectivity once
 
 Only use this command when you want to make external requests. Set up $OutputDir above first.
 
 ~~~powershell
-.\PC-Health-Desk.exe --connectivity --output-dir "$OutputDir"
+.\PC-Health-Desk-CLI.exe --connectivity --output-dir "$OutputDir"
 ~~~
 
 The prompt lists **www.microsoft.com**, **www.cloudflare.com** and **www.google.com**. Type **YES** to approve one round. Enter, any other answer or end of input keeps the scan offline. The resolver can see the requested names and destinations may see your public IP. No diagnostic results are transmitted. Permission is never saved. Section 16 explains the measurements.
@@ -37,7 +48,7 @@ The prompt lists **www.microsoft.com**, **www.cloudflare.com** and **www.google.
 Run this from the extracted portable folder. Comparison reads only the two selected local snapshots. It requires no scan or network permission. Add `--output-dir "$OutputDir"` to save an HTML copy of the comparison.
 
 ~~~powershell
-.\PC-Health-Desk.exe --compare .\examples\DEMO-before.phd.json .\examples\DEMO-after.phd.json
+.\PC-Health-Desk-CLI.exe --compare .\examples\DEMO-before.phd.json .\examples\DEMO-after.phd.json
 ~~~
 
 ### Follow up on your own PC
@@ -46,14 +57,14 @@ Each ordinary scan saves an HTML report. A separate **.phd.json** snapshot requi
 
 ~~~powershell
 # Run once now, then repeat at the follow-up visit on the same PC.
-.\PC-Health-Desk.exe --save-snapshot --output-dir "$OutputDir"
+.\PC-Health-Desk-CLI.exe --save-snapshot --output-dir "$OutputDir"
 
 # After two scans, check the filenames and compare the latest pair.
 $Pair = @(Get-ChildItem -LiteralPath $OutputDir -Filter 'PC-Health-Desk_*.phd.json' -File |
     Sort-Object Name | Select-Object -Last 2)
 $Pair.Name
 if ($Pair.Count -eq 2) {
-    .\PC-Health-Desk.exe --compare $Pair[0].FullName $Pair[1].FullName --output-dir "$OutputDir"
+    .\PC-Health-Desk-CLI.exe --compare $Pair[0].FullName $Pair[1].FullName --output-dir "$OutputDir"
 }
 ~~~
 
@@ -80,47 +91,50 @@ New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 
 The tests use injected data. The last command runs a **real** local scan. Omit the output argument only for a normal Desktop run. The demo generator replaces the two labelled HTML examples and two example snapshots. For the optional commands above, replace the EXE invocation with `& $Python .\main.py` when using source.
 
-### Rebuild the EXE
+### Rebuild both executables
 
-Continue in the extracted source folder. The runtime and tests need no downloaded packages. For an offline rebuild, place approved Windows x64 wheels matching **requirements-dev.txt** in a local **wheelhouse** folder. Build dependencies are separate from the source archive.
+Continue in the extracted source folder. The CLI and core tests have no package dependencies. For the GUI and all tests, install from requirements-gui.txt and rerun the suite. For an offline rebuild, place approved Windows x64 wheels matching **requirements-dev.txt** and **requirements-gui.txt** in a local **wheelhouse** folder. Build dependencies are separate from the source archive.
 
 ~~~powershell
 $Python = '.\.venv\Scripts\python.exe'
-& $Python -m pip --disable-pip-version-check install --no-index --find-links .\wheelhouse -r .\requirements-dev.txt
+& $Python -m pip --disable-pip-version-check install --no-index --find-links .\wheelhouse -r .\requirements-dev.txt -r .\requirements-gui.txt
 & $Python -m pip --disable-pip-version-check check
 $env:PYINSTALLER_CONFIG_DIR = Join-Path $PWD 'build\cache'
-& $Python -m PyInstaller --onefile --console --noupx --name PC-Health-Desk .\main.py
-& .\dist\PC-Health-Desk.exe --output-dir .\test-reports
+& $Python -m unittest discover -s tests -v
+& $Python -m PyInstaller --onefile --windowed --noupx --icon desktop\brand.ico --name PC-Health-Desk --add-data "tests/fixtures:tests/fixtures" --add-data "licenses:licenses" gui.py
+& $Python -m PyInstaller --onefile --console --noupx --icon desktop\brand.ico --name PC-Health-Desk-CLI main.py
+& .\dist\PC-Health-Desk.exe --demo
+& .\dist\PC-Health-Desk-CLI.exe --output-dir .\test-reports
 ~~~
 
 If you choose to obtain build tools online on a separate build machine, this optional preparation command contacts the configured Python package index and its file hosts. Run it in the extracted project with the virtual environment set up, then copy the wheelhouse locally. The scanner never runs pip.
 
 ~~~powershell
-& .\.venv\Scripts\python.exe -m pip --disable-pip-version-check download --only-binary=:all: --dest .\wheelhouse -r .\requirements-dev.txt
+& .\.venv\Scripts\python.exe -m pip --disable-pip-version-check download --only-binary=:all: --dest .\wheelhouse -r .\requirements-dev.txt -r .\requirements-gui.txt
 ~~~
 
-The executable uses the caller's privileges. No administrator manifest or elevation request is added. The one-file bootloader extracts its bundled runtime temporarily. Exit 0 means the requested scan or comparison finished, including any warnings or skipped checks. Exit 1 means saving failed. Exit 2 means an unsupported runtime, invalid input or invalid command line.
+The executable uses the caller's privileges. No administrator manifest or elevation request is added. The one-file bootloader extracts its bundled runtime temporarily. For the CLI, exit 0 means the requested scan or comparison finished, including any warnings or skipped checks. Exit 1 means saving failed. Exit 2 means an unsupported runtime, invalid input or invalid command line.
 
 ### Build the installer
 
-Use the setup instructions above to build `dist\PC-Health-Desk.exe` first. The installer needs the Unicode NSIS 3 compiler with the Modern UI 2 headers. Version 3.04 was used for this release. With `makensis.exe` on PATH, run from the project root.
+Use the setup instructions above to build both executables in `dist` first. The installer needs the Unicode NSIS 3 compiler with the Modern UI 2 headers. Version 3.04 was used for this release. With `makensis.exe` on PATH, run from the project root.
 
 ~~~powershell
 & makensis.exe .\installer\setup.nsi
 if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
-Get-FileHash .\dist\PC-Health-Desk-Setup-4.0.0-x64.exe -Algorithm SHA256
+Get-FileHash .\dist\PC-Health-Desk-Setup-5.0.0-x64.exe -Algorithm SHA256
 ~~~
 
-The installer packages the scanner, README, this guide, the walkthrough image, two HTML examples and their two fictional snapshots. A standard installation uses the current account's local Programs folder, Start menu and Installed apps entry. No scan runs during setup. To update the same installation, close the scanner before running setup. Uninstallation removes only the installed files and shortcuts. Reports are retained.
+The installer packages the desktop app, CLI, licence notices, README, this guide, the example images, two HTML examples and their two fictional snapshots. A standard installation uses the current account's local Programs folder, Start menu and Installed apps entry. No scan runs during setup. To update the same installation, close the scanner before running setup. Uninstallation removes only the installed files and shortcuts. Reports are retained.
 
 For release testing, use a fresh, nondefault directory with the NSIS `/D=` switch as the last argument. This stages the payload without Start menu or uninstall registration. The following commands avoid live diagnostics and run only the included comparison.
 
 ~~~powershell
 $Stage = Join-Path $PWD ("build\test-" + [guid]::NewGuid())
-$Setup = '.\dist\PC-Health-Desk-Setup-4.0.0-x64.exe'
+$Setup = '.\dist\PC-Health-Desk-Setup-5.0.0-x64.exe'
 $Process = Start-Process -FilePath $Setup -ArgumentList "/S /D=$Stage" -PassThru -Wait -WindowStyle Hidden
 if ($Process.ExitCode -ne 0) { throw 'Staging failed' }
-& "$Stage\PC-Health-Desk.exe" --compare "$Stage\examples\DEMO-before.phd.json" "$Stage\examples\DEMO-after.phd.json"
+& "$Stage\PC-Health-Desk-CLI.exe" --compare "$Stage\examples\DEMO-before.phd.json" "$Stage\examples\DEMO-after.phd.json"
 Start-Process -FilePath "$Stage\Uninstall.exe" -ArgumentList '/S' -Wait -WindowStyle Hidden
 ~~~
 
@@ -277,6 +291,18 @@ Only failure across all three DNS or HTTPS paths raises a low-confidence connect
 
 ~~~text
 pc-health-desk/
+  gui.py                     Desktop entry point and example mode
+  desktop/                   Qt desktop components
+    __init__.py              Package marker
+    graphics.py              Icons, circuit illustration, transitions and charts
+    brand.ico                Windows application icon
+    monitor.py               Local live measurements
+    widgets.py               Shared layouts, text and colours
+    window.py                Navigation, background scans, evidence and exports
+  licenses/                  Third-party notices and licence texts
+  requirements-gui.txt       Qt desktop dependencies
+  docs/desktop.png           Example scan overview
+  docs/evidence.png          Example findings and actions
   main.py                    CLI, shared clock, isolation, exit codes and console pause
   results.py                 Check, Finding, Table, ranking, local time and redaction
   windows_data.py            Fixed PowerShell wrapper, JSON validation and error codes
@@ -340,6 +366,7 @@ pc-health-desk/
     test_startup.py          Masking, denied access and measured delay rules
     test_adapters.py         Link state and signal uncertainty
     test_connectivity.py     Offline substitutes for DNS, TLS, HTTP and ping
+    test_desktop.py          UI interaction, consent, stop and export tests
     test_snapshots.py        Consent, file safety, validation and follow-up
   examples/
     DEMO-before.phd.json     Fictional first visit
@@ -379,7 +406,7 @@ The standard library handles JSON, timestamps, subprocess timeouts, escaping and
 
 ### Automated coverage
 
-The Windows 11 x64 test host ran all **177 tests** on Python 3.13.2 and 3.11.9. Every test passed on both versions. Counts below describe test cases. They do not estimate the proportion of all possible Windows configurations covered.
+The Windows 11 x64 test host passed all **187 tests** with Python 3.13.2 and PySide6 Essentials 6.9.3. Without the desktop packages, eight Qt tests are skipped. Counts below describe test cases. They do not estimate the proportion of all possible Windows configurations covered.
 
 | Area | Cases | Examples |
 | --- | ---: | --- |
@@ -389,12 +416,13 @@ The Windows 11 x64 test host ran all **177 tests** on Python 3.13.2 and 3.11.9. 
 | Startup and adapters | 19 | Private labels, missing timings, delay boundary, uncertain links and signal |
 | External connectivity | 11 | Mocked resolver, TLS, HTTP, ICMP, deadlines and refusal paths |
 | Snapshots and CLI | 13 | Consent, input validation, local paths, comparison and loss of evidence |
+| Desktop and progress | 10 | Compact navigation, animation, cancellation, local exports and consent |
 | Shared reporting and transport | 14 | Redaction, HTML escaping, ranking, failures and unique output |
 
 ### Separate live and packaged checks
 
 - **Ordinary account.** Offline Python and packaged scans agreed on ranked findings, stable evidence and table headings. Both produced all 16 sections and five rows in each process ranking. Dynamic readings can change between samples. Ordinary scans skipped the external check and saved no snapshot.
-- **Executable.** The one-file x64 console build uses the asInvoker manifest. The local packaging environment passed its dependency check. Comparison of the fictional pair worked in Python and the EXE.
+- **Executable.** The GUI and CLI are separate one-file x64 builds. Each uses the asInvoker manifest. The local packaging environment passed its dependency check. Comparison of the fictional pair worked in Python and the EXE.
 - **Installer.** Staged, reinstalled and uninstalled in an isolated local folder. Checked installed file contents and used the fictional comparison. An unrelated file survived removal. The standard Start menu shortcuts, Installed apps registration and interactive wizard have not been verified on a clean Windows desktop.
-- **Visual review.** Inspected the walkthrough, Phase 4 evidence tables and comparison in Edge. All examples in the repository are fictional.
-- **Limits.** Wi-Fi bars, measured startup delays, battery telemetry, SMART attributes, fan speeds, verified bugchecks and recent minidumps were exercised with synthetic inputs. Hardware support and permissions vary. Windows 10, Explorer double-click behaviour and paper printing were not exercised live. Both executables are unsigned.
+- **Visual review.** Inspected the desktop dashboard, live progress, example results, settings and comparison views. The browser walkthrough was also reviewed in Edge. All examples in the repository are fictional.
+- **Limits.** Wi-Fi bars, measured startup delays, battery telemetry, SMART attributes, fan speeds, verified bugchecks and recent minidumps were exercised with synthetic inputs. Hardware support and permissions vary. Windows 10, Explorer double-click behaviour and paper printing were not exercised live. The application, CLI and installer are unsigned.

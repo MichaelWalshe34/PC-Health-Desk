@@ -35,9 +35,13 @@ CHECKS = (
 )
 
 
-def collect(scan: datetime, *, approved=False) -> list[Check]:
+def collect(scan: datetime, *, approved=False, progress=None, cancelled=None) -> list[Check]:
     checks = []
     for name, run in CHECKS:
+        if cancelled and cancelled():
+            break
+        if progress:
+            progress(len(checks), name)
         try:
             if name == connectivity.NAME:
                 checks.append(run(scan, approved=approved))
@@ -129,7 +133,7 @@ def main(argv=None) -> int:
             print(str(error))
         else:
             print("Could not save the report. Check free space and write access.")
-        command = r".\PC-Health-Desk.exe" if getattr(sys, "frozen", False) else r".\.venv\Scripts\python.exe .\main.py"
+        command = r".\PC-Health-Desk-CLI.exe" if getattr(sys, "frozen", False) else r".\.venv\Scripts\python.exe .\main.py"
         print("Choose an existing writable local folder. Retry from the application folder in PowerShell:")
         option = " --save-snapshot" if args.save_snapshot else ""
         print(command + option + ' --output-dir "$env:LOCALAPPDATA"')
