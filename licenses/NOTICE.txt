@@ -1,4 +1,4 @@
-PC Health Desk 5.0.0
+PC Health Desk 5.2.0
 Third-party components in the Windows desktop build
 
 The GUI dynamically links Qt 6.9.3, PySide6 Essentials and Shiboken 6.9.3,
@@ -15,7 +15,7 @@ https://download.qt.io/archive/qt/6.9/6.9.3/
 https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.9.3
 https://doc.qt.io/qt-6.9/licenses-used-in-qt.html
 https://doc.qt.io/qtforpython-6.9/licenses.html
-https://github.com/MichaelWalshe34/PC-Health-Desk/tree/v5.0.0
+https://github.com/MichaelWalshe34/PC-Health-Desk/tree/v5.2.0
 
 The build embeds the Python 3.13.2 interpreter. See PYTHON.txt.
 PyInstaller 6.22.3 bootloader exception and terms are in PYINSTALLER.txt.

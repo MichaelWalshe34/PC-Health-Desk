@@ -15,8 +15,38 @@ AMBER = "#ffc476"
 RED = "#ff938d"
 BORDER = "#293647"
 
+# The same colour roles drive the style sheet and the custom-painted controls.
+LIGHT = {
+    TEXT: "#142c40", DIM: "#485f74", BLUE: "#1f5ead", INK: "#ffffff",
+    MINT: "#006858", RED: "#af2441", AMBER: "#915008", BORDER: "#c4d5de",
+    "#0f151f": "#eff4f7", "#121b27": "#ffffff", "#253140": "#d8e3eb",
+    "#17212e": "#ffffff", "#2a3748": "#d3e0e7", "#172837": "#effdfa",
+    "#10282d": "#c5f0eb", "#2e4b50": "#abdbd3", "#202d3c": "#ffffff",
+    "#334455": "#bfcfd9", "#2a3c4e": "#e3eef4", "#526579": "#79929f",
+    "#0c151e": "#cfe0eb", "#0b211e": "#ffffff", "#98f6d9": "#005648",
+    "#94f5d9": "#005648", "#39cfaa": "#074f43", "#b0bfd1": "#3f5465",
+    "#1c2c3b": "#edf3f7", "#163732": "#d4f5eb", "#79f6d1": "#006459",
+    "#225047": "#a9e3d3", "#213241": "#edf6fa", "#76889e": "#64778a",
+    "#1b2532": "#e8eff4", "#405064": "#aebfcc", "#5d748c": "#89a3b6",
+    "#243447": "#ffffff", "#41536a": "#aac0cd", "#2a4050": "#d7e3ed",
+    "#101924": "#f7fafc", "#35465a": "#b7cbd9", "#205c55": "#006858",
+    "#53697d": "#7990a6", "#285c56": "#a1e3ce", "#17232f": "#f0f6fa",
+    "#2b3949": "#cadbe5", "#b6c9dc": "#304a60", "#202e3e": "#e5edf2",
+    "#2a3949": "#baccd8", "#32605d": "#84bbb5",
+}
+light_mode = False
+
+
+def theme_color(color):
+    return LIGHT.get(color.lower(), color) if light_mode else color
+
 # 24-unit optical grid. All paths are application constants, never report data.
 ICONS = {
+    "Live monitor": "M2 4H22V18H2ZM9 21H15M5 11H8L10 7L13 15L15 11H19",
+    "History": "M4 8A9 9 0 1 1 3 15M3 3V9H9M12 7V12L16 14",
+    "pdf": "M5 2H14L19 7V22H5ZM14 2V7H19M8 12H16M8 16H13",
+    "moon": "M20 15A9 9 0 0 1 9 3A9 9 0 1 0 20 15Z",
+    "sun": "M17 12A5 5 0 1 1 16.99 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5",
     "pulse": "M2 12H7L10 4L14 20L17 12H22",
     "Overview": "M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z",
     "Diagnostics": "M7 3H4Q2 3 2 5V8M17 3H20Q22 3 22 5V8M7 21H4Q2 21 2 19V16M17 21H20Q22 21 22 19V16M3 12H8L11 7L14 17L16 12H21",
@@ -43,18 +73,31 @@ ICONS = {
 
 
 def icon(name, color=DIM):
-    size = 128 if name == "brand" else 64
+    size = 256 if name == "brand" else 64
     tile = QPixmap(size, size)
     tile.fill(Qt.transparent)
     p = QPainter(tile)
     p.setRenderHint(QPainter.Antialiasing)
     if name == "brand":
-        p.setBrush(QColor(MINT))
-        p.setPen(Qt.NoPen)
-        p.drawRoundedRect(2, 2, size-4, size-4, 31, 31)
-        p.translate(10, 10)
-        p.scale(0.84, 0.84)
-        name, color = "pulse", INK
+        gradient = QLinearGradient(10, 0, 220, 255)
+        gradient.setColorAt(0, QColor("#1d4253"))
+        gradient.setColorAt(1, QColor("#081726"))
+        p.setBrush(gradient)
+        p.setPen(QPen(QColor("#45878a"), 5))
+        p.drawRoundedRect(5, 5, size-10, size-10, 60, 60)
+        p.scale(256/24, 256/24)
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(QColor("#66f2c9"), 1.7, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.drawPolyline(QPolygonF([QPointF(x, y) for x, y in
+                                  [(4, 9), (4, 7.5), (12, 3.5), (20, 7.5), (20, 9)]]))
+        p.drawPolyline(QPolygonF([QPointF(x, y) for x, y in
+                                  [(4, 15), (4, 16.5), (12, 20.5), (20, 16.5), (20, 15)]]))
+        p.setPen(QPen(QColor("#effffa"), 1.7, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.drawPolyline(QPolygonF([QPointF(x, y) for x, y in
+                                  [(3.5, 12), (8.6, 12), (10.5, 8), (13.5, 16), (15.4, 12), (20.5, 12)]]))
+        p.end()
+        return QIcon(tile)
+    color = theme_color(color)
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
            f'<path d="{ICONS[name]}" fill="none" stroke="{color}" stroke-width="1.9" '
            'stroke-linecap="round" stroke-linejoin="round"/></svg>')
@@ -123,7 +166,7 @@ class Chip(Animated):
                     path.lineTo(bend, y+(bend-45-x)*0.5)
                     path.lineTo(228, y+(bend-45-x)*0.5 + (228-bend)*0.5)
                     p.setBrush(Qt.NoBrush)
-                    p.setPen(QPen(QColor("#32605d"), 1))
+                    p.setPen(QPen(QColor(theme_color("#32605d")), 1))
                     p.drawPath(path)
                     node = path.pointAtPercent(0.59)
                     p.setBrush(QColor("#467979"))
@@ -134,7 +177,7 @@ class Chip(Animated):
                         p.setPen(Qt.NoPen)
                         p.setBrush(QColor("#405af4ce"))
                         p.drawEllipse(spot, 5, 5)
-                        p.setBrush(QColor(MINT))
+                        p.setBrush(QColor(theme_color(MINT)))
                         p.drawEllipse(spot, 2, 2)
                 p.restore()
 
@@ -190,12 +233,12 @@ class Trace(Animated):
         p.setRenderHint(QPainter.Antialiasing)
         width, height = self.width()-10, self.height()-10
         p.translate(5, 5)
-        p.setPen(QPen(QColor("#2a3949"), 1, Qt.DotLine))
+        p.setPen(QPen(QColor(theme_color("#2a3949")), 1, Qt.DotLine))
         for y in [0, height/2, height]:
             p.drawLine(QPointF(0, y), QPointF(width, y))
-        color = QColor(self.color)
+        color = QColor(theme_color(self.color))
         fill = QLinearGradient(0, 0, 0, height+12)
-        fill.setColorAt(0, QColor(self.color).lighter(105))
+        fill.setColorAt(0, color.lighter(105))
         fill.setColorAt(1, QColor("transparent"))
         step = width/60
         active = None

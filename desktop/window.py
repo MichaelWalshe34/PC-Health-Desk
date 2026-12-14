@@ -22,11 +22,12 @@ from checks.connectivity import TARGETS
 from destination import destination, save
 from report import html_report, comparison_html
 from results import VERSION, ranked, redact
-from desktop import monitor
-from desktop.graphics import AMBER, BLUE, DIM, MINT, RED, TEXT, Chip, Trace, icon, transition
-from desktop.widgets import STYLE, box, button, label, line, row, scroll, symbol, title
+from desktop import monitor, graphics, history, live, pdf_report, releases
+from desktop.hardware import Hardware
+from desktop.graphics import AMBER, BLUE, DIM, MINT, RED, TEXT, Chip, Trace, icon, transition, theme_color
+from desktop.widgets import stylesheet, box, button, label, line, row, scroll, symbol, title
 
-PAGES = ("Overview", "Diagnostics", "Findings", "Compare", "Settings")
+PAGES = ("Overview", "Live monitor", "Diagnostics", "Findings", "History", "Compare", "Settings")
 GROUPS = [
     ("Hardware", "cpu", [0, 1, 4, 5, 6]),
     ("Performance", "pulse", [3, 13]),
@@ -97,20 +98,25 @@ class Window(QMainWindow):
         self.motion = windows_motion()
         self.monitoring = True
         self.location = os.getenv("LOCALAPPDATA", "")
-        self.traces = [deque(maxlen=61), deque(maxlen=61)]
+        self.traces = [deque(maxlen=301), deque(maxlen=301)]
         self.last_cpu = None
         self.current = "Overview"
         self.index = 0
         self.compare_paths = ["", ""]
         self.comparison = None
         self.status = ""
+        live.setup(self)
+        history.setup(self)
+        self.releases = releases.ReleaseCheck(self)
+        self.notified = ""
+        self.releases.changed.connect(self.release_changed)
         root, self.shell = box(True, gap=0)
         self.setCentralWidget(root)
-        self.sidebar, nav = box(kind="sidebar", pad=(14, 26, 14, 18), gap=6)
+        self.sidebar, nav = box(kind="sidebar", pad=(14, 20, 14, 12), gap=4)
         self.shell.addWidget(self.sidebar)
         self.brand_name = label("PC Health Desk", 17, TEXT, 700)
         row(nav, symbol("brand", MINT, 33), self.brand_name, None)
-        nav.addSpacing(31)
+        nav.addSpacing(19)
         self.links = {}
         for name in PAGES:
             if name == "Settings":
@@ -124,8 +130,11 @@ class Window(QMainWindow):
         nav.addWidget(line())
         nav.addSpacing(6)
         self.footer, footer = box(True)
-        row(footer, symbol("local", MINT, 17), label("Read-only", 13, DIM), None,
-            label("v" + VERSION, 12, DIM))
+        self.version = label("v" + VERSION, 13, DIM)
+        self.theme_btn = button("", self.switch_theme, "sun", "quiet")
+        self.theme_btn.setAccessibleName("Switch colour theme")
+        self.theme_btn.setFixedWidth(46)
+        row(footer, self.version, None, self.theme_btn)
         nav.addWidget(self.footer)
         self.sidebar.setFixedWidth(211)
         self.page = None
@@ -161,9 +170,10 @@ class Window(QMainWindow):
 
     def sample(self):
         if self.demo or not self.monitoring or self.isMinimized():
-            if self.last_cpu is not None:
-                for history in self.traces:
-                    history.clear()
+            if self.traces[0] or self.live.reader:
+                for trace in self.traces:
+                    trace.clear()
+                live.reset(self)
             self.last_cpu = None
             return
         now = monitor.counters()
@@ -172,10 +182,13 @@ class Window(QMainWindow):
         self.last_cpu = now
         self.traces[1].append(memory[0] if memory else None)
         self.memory = memory
+        live.refresh(self)
         if self.current == "Overview" and hasattr(self, "charts"):
             self.update_charts()
 
     def navigate(self, name, index=None, animate=True):
+        if self.current == "Live monitor" and name != self.current:
+            self.live.stop()
         self.current = name
         if index is not None:
             self.index = index
@@ -190,6 +203,9 @@ class Window(QMainWindow):
             self.page.hide()
             self.page.deleteLater()
         self.fit_sidebar()
+        self.demo_btn.setIcon(icon("Demo"))
+        self.theme_btn.setIcon(icon("moon" if graphics.light_mode else "sun"))
+        self.theme_btn.setToolTip("Switch to dark theme" if graphics.light_mode else "Switch to light theme")
         self.demo_btn.setEnabled(not self.worker)
         frame, body = box(pad=(28, 24, 28, 25), gap=17)
         self.page = scroll(frame)
@@ -201,7 +217,8 @@ class Window(QMainWindow):
             header.addWidget(button("Stop scan", self.stop_scan, "stop"))
         else:
             if self.checks and name != "Compare":
-                header.addWidget(button("Save report", self.export, "save"))
+                header.addWidget(button("HTML", self.export, "save"))
+                header.addWidget(button("PDF", lambda: self.export("pdf"), "pdf"))
             if not self.demo:
                 header.addWidget(button("Scan again" if self.checks else "Run scan",
                                         self.start_scan, "play", "primary"))
@@ -210,7 +227,12 @@ class Window(QMainWindow):
             body.addWidget(button(caption, lambda: self.navigate("Overview"), "pulse"))
         if self.status and name == "Overview":
             body.addWidget(label(self.status, 14, AMBER, wrap=True))
+        if name == "Overview" and self.releases.available:
+            body.addWidget(button(f"Update available   /   {self.releases.available}   ·   View in Settings",
+                                  lambda: self.navigate("Settings"), "arrow", "quiet"))
         {"Overview": self.overview, "Diagnostics": self.diagnostics, "Findings": self.findings,
+         "Live monitor": lambda layout: live.page(self, layout),
+         "History": lambda layout: history.page(self, layout),
          "Compare": self.compare, "Settings": self.settings}[name](body)
         if self.motion and animate:
             effect = QGraphicsOpacityEffect(frame)
@@ -271,6 +293,8 @@ class Window(QMainWindow):
             self.session = worker.result
             self.index = 0
             self.status = ""
+            if self.history_enabled:
+                history.record(self)
         else:
             self.status = "Scan stopped. No partial report was saved."
             if self.session:
@@ -284,6 +308,9 @@ class Window(QMainWindow):
             self.stop_scan()
             event.ignore()
         else:
+            self.timer.stop()
+            self.releases.repeat.stop()
+            live.reset(self)
             super().closeEvent(event)
 
     def toggle_demo(self):
@@ -296,6 +323,10 @@ class Window(QMainWindow):
         else:
             self.session, self.previous = self.previous, None
         self.demo = not self.demo
+        for trace in self.traces:
+            trace.clear()
+        self.last_cpu = None
+        live.reset(self)
         self.setWindowTitle("PC Health Desk — Example" if self.demo else "PC Health Desk")
         self.status = ""
         self.comparison = None
@@ -364,7 +395,7 @@ class Window(QMainWindow):
                 label("Simulated scan", 13, AMBER))
         elif self.monitoring:
             row(body, label("Live performance", 19, TEXT, 600), None,
-                label("●", 12, MINT), label("1 s refresh   /   60 s history", 13, DIM))
+                label("●  60 s", 13, MINT), button("Live monitor", lambda: self.navigate("Live monitor"), "arrow", "quiet"))
             self.resources(body)
         else:
             body.addWidget(button("Live readings paused    ·    Resume", self.resume, "play"))
@@ -487,7 +518,13 @@ class Window(QMainWindow):
         content, area = box(gap=13)
         split.addWidget(content, 1, Qt.AlignTop)
         name = main.CHECKS[self.index][0]
-        title(area, name, HINTS[self.index])
+        if self.index in (0, 1, 3, 4, 5, 6, 14):
+            description, text = box(gap=6)
+            text.addWidget(label(name, 19, TEXT, 600, True))
+            text.addWidget(label(HINTS[self.index], 14, DIM, wrap=True))
+            row(area, description, Hardware(self.index, self.motion))
+        else:
+            title(area, name, HINTS[self.index])
         if not self.checks:
             area.addWidget(line())
             area.addWidget(label("Run a scan to see the evidence for this check.", 14, DIM, wrap=True))
@@ -519,7 +556,6 @@ class Window(QMainWindow):
         table.setShowGrid(False)
         table.verticalHeader().hide()
         table.verticalHeader().setDefaultSectionSize(34)
-        table.horizontalHeader().setStretchLastSection(True)
         table.horizontalHeader().setMinimumSectionSize(84)
         table.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
         for i, values in enumerate(data.rows):
@@ -528,11 +564,12 @@ class Window(QMainWindow):
                 item = QTableWidgetItem(value)
                 item.setToolTip(value.replace("<", "‹"))
                 if value in ("OK", "Problem", "Warning"):
-                    item.setForeground(QColor(tone(value)))
+                    item.setForeground(QColor(theme_color(tone(value))))
                 table.setItem(i, j, item)
         table.resizeColumnsToContents()
         for j in range(table.columnCount()):
             table.setColumnWidth(j, min(375, table.columnWidth(j)+12))
+        table.horizontalHeader().setStretchLastSection(True)
         table.setFixedHeight(50 + 34 * min(9, max(1, len(data.rows))))
         area.addWidget(table)
 
@@ -574,8 +611,49 @@ class Window(QMainWindow):
                                       lambda k=i: self.navigate("Diagnostics", k), "next", "row"))
         body.addStretch()
 
+    def switch_theme(self):
+        apply_style(QApplication.instance(), not graphics.light_mode)
+        self.brand_name.setStyleSheet("color:" + theme_color(TEXT) + ";font-size:17px;font-weight:700;")
+        self.release_changed()
+        self.navigate(self.current, animate=False)
+
+    def release_changed(self):
+        if self.releases.available and self.releases.available != self.notified:
+            self.notified = self.releases.available
+            self.statusBar().setSizeGripEnabled(False)
+            self.statusBar().showMessage(f"PC Health Desk {self.notified} is available. See Settings for the release.", 12000)
+        color = theme_color(MINT if self.releases.available else DIM)
+        self.version.setStyleSheet(f"color:{color};font-size:13px")
+        self.version.setText("Update available" if self.releases.available else "v" + VERSION)
+        if self.current == "Settings" and hasattr(self, "update_text"):
+            self.update_text.setText(self.releases.status)
+            self.update_link.setVisible(bool(self.releases.available))
+            self.check_update.setEnabled(self.releases.queue is None)
+
+    def ask_updates(self, repeat=False):
+        if repeat and self.releases.repeat.isActive():
+            self.releases.repeat.stop()
+            self.repeat_btn.setText("Notify this session")
+            return
+        cadence = "now and every six hours until you exit" if repeat else "once"
+        answer = QMessageBox.question(
+            self, "Check GitHub for updates?",
+            f"Contact api.github.com {cadence} for the latest PC Health Desk release? "
+            "GitHub can see your public IP. No reports or identifiers are sent. "
+            "The app never downloads or installs updates automatically.",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if answer == QMessageBox.Yes:
+            if repeat:
+                self.releases.repeat.start()
+                self.repeat_btn.setText("Stop notifications")
+            self.releases.start()
+
     def settings(self, body):
-        title(body, "Scan options", "These choices apply to this session. Running a scan does not save any files.")
+        row(body, label("Appearance", 19, TEXT, 600), None,
+            button("Dark theme" if graphics.light_mode else "Light theme", self.switch_theme,
+                   "moon" if graphics.light_mode else "sun"))
+        title(body, "Scan options", "Settings apply to this session. History is " +
+              ("enabled for completed scans." if self.history_enabled else "off. Use History to opt in."))
         card, options = box(kind="card", pad=20, gap=10)
         body.addWidget(card)
         for key, name, detail in [
@@ -583,7 +661,7 @@ class Window(QMainWindow):
              "One DNS lookup, HTTPS HEAD and ping per site. " + ", ".join(TARGETS) +
              ". Requires a separate confirmation. No report data is sent."),
             ("monitoring", "Show live resource usage",
-             "Sample CPU, RAM and Windows drive space locally. The graphs stay in memory."),
+             "Sample CPU, RAM, disk throughput and Windows drive space locally. Live graphs stay in memory."),
             ("motion", "Interface animations",
              "Animate the circuit illustration, page transitions, chart updates and scan progress.")]:
             option = QCheckBox(name)
@@ -594,7 +672,7 @@ class Window(QMainWindow):
             options.addWidget(label(detail, 14, DIM, wrap=True))
             if key != "motion":
                 options.addWidget(line())
-        title(body, "Export folder", "Choose an existing local folder for optional HTML reports and snapshots. "
+        title(body, "Export folder", "Choose an existing local folder for HTML, PDF and snapshot exports. "
               "Avoid cloud sync. Personal reports can include hardware details and application names.")
         edit = QLineEdit(self.location)
         edit.setAccessibleName("Export folder")
@@ -604,10 +682,25 @@ class Window(QMainWindow):
             if folder:
                 edit.setText(str(Path(folder)))
         row(body, edit, button("Browse", choose, "folder"))
+        title(body, "Release notifications", "Optional checks contact api.github.com. Session notifications repeat every six hours.")
+        self.update_text = label(self.releases.status, 14, DIM, wrap=True)
+        body.addWidget(self.update_text)
+        self.check_update = button("Check once", self.ask_updates, "scan")
+        self.repeat_btn = button("Stop notifications" if self.releases.repeat.isActive() else "Notify this session",
+                                 lambda: self.ask_updates(True))
+        self.update_link = button("Open GitHub", self.open_release, "arrow", "quiet")
+        row(body, self.check_update, self.repeat_btn, self.update_link, None)
+        self.release_changed()
         body.addWidget(label("PC Health Desk  " + VERSION + "   /   Windows x64   /   Python and Qt for Python",
                              13, DIM, wrap=True))
         row(body, button("Third-party notices", self.notices, "folder", "quiet"), None)
         body.addStretch()
+
+    def open_release(self):
+        try:
+            os.startfile(releases.PUBLIC)
+        except OSError:
+            QMessageBox.warning(self, "Cannot open browser", releases.PUBLIC)
 
     def notices(self):
         folder = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])) / "licenses"
@@ -619,6 +712,7 @@ class Window(QMainWindow):
     def set_option(self, name, value):
         setattr(self, name, value)
         if name == "monitoring":
+            live.reset(self)
             for history in self.traces:
                 history.clear()
             self.last_cpu = None
@@ -696,7 +790,9 @@ class Window(QMainWindow):
                 stamp = datetime.now(timezone.utc)
             else:
                 checks, stamp, elapsed = self.session
-                if kind == "snapshot":
+                if kind == "pdf":
+                    content = pdf_report.render(checks, stamp, elapsed, demo=self.demo)
+                elif kind == "snapshot":
                     content = json.dumps(snapshots.capture(checks, stamp, demo=self.demo), indent=2)
                 else:
                     content = html_report(checks, stamp, elapsed, demo=self.demo)
@@ -710,7 +806,7 @@ class Window(QMainWindow):
         dialog.setText(f"Saved in your export folder\n{file.name}\n\nReview before sharing.")
         dialog.setStandardButtons(QMessageBox.Close)
         show = dialog.addButton("Open folder", QMessageBox.ActionRole)
-        view = dialog.addButton("Open report", QMessageBox.ActionRole) if file.suffix == ".html" else None
+        view = dialog.addButton("Open report", QMessageBox.ActionRole) if file.suffix in (".html", ".pdf") else None
         dialog.exec()
         if dialog.clickedButton() and dialog.clickedButton() in (show, view):
             try:
@@ -722,12 +818,18 @@ class Window(QMainWindow):
 def application():
     app = QApplication.instance() or QApplication(["PC Health Desk"])
     app.setStyle("Fusion")
-    app.setStyleSheet(STYLE)
+    apply_style(app, False)
+    return app
+
+
+def apply_style(app, light):
+    graphics.light_mode = light
+    app.setStyleSheet(stylesheet())
     palette = app.palette()
     for role, color in [(QPalette.Window, "#0f151f"), (QPalette.WindowText, TEXT),
-                        (QPalette.Button, "#243244"), (QPalette.ButtonText, TEXT),
+                        (QPalette.Button, "#202d3c"), (QPalette.ButtonText, TEXT),
                         (QPalette.Base, "#17212e"), (QPalette.Text, TEXT),
-                        (QPalette.Highlight, "#1d584e"), (QPalette.HighlightedText, TEXT)]:
-        palette.setColor(role, QColor(color))
+                        (QPalette.PlaceholderText, DIM), (QPalette.Highlight, "#205c55"),
+                        (QPalette.HighlightedText, "#ffffff")]:
+        palette.setColor(role, QColor(theme_color(color)))
     app.setPalette(palette)
-    return app

@@ -1,8 +1,9 @@
 """Shared desktop layout and typography. All external text is rendered literally."""
+import re
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
                                QSizePolicy, QScrollArea, QWidget)
-from desktop.graphics import DIM, MINT, TEXT, INK, icon
+from desktop.graphics import DIM, MINT, TEXT, INK, icon, theme_color
 
 STYLE = """
 QWidget { color:#eef4fa; font: 14px 'Segoe UI'; }
@@ -52,6 +53,11 @@ QHeaderView::section { color:#b6c9dc; background:#202e3e; padding:6px; border:0;
 """
 
 
+def stylesheet():
+    css = re.sub(r"#[\da-f]{6}\b", lambda match: theme_color(match[0]), STYLE)
+    return css.replace("color:white", "color:" + theme_color(TEXT))
+
+
 def box(horizontal=False, kind="", pad=0, gap=10):
     frame = QFrame()
     frame.setObjectName(kind)
@@ -66,7 +72,7 @@ def label(text, size=14, color=TEXT, weight=400, wrap=False):
     widget.setTextFormat(Qt.PlainText)
     widget.setText(str(text))
     widget.setWordWrap(wrap)
-    widget.setStyleSheet(f"color:{color}; font-size:{size}px; font-weight:{weight}; background:transparent")
+    widget.setStyleSheet(f"color:{theme_color(color)}; font-size:{size}px; font-weight:{weight}; background:transparent")
     if wrap:
         widget.setTextInteractionFlags(Qt.TextSelectableByMouse)
         widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)

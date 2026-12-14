@@ -8,6 +8,7 @@ dist/
 reports/
 test-reports/
 *.html
+*.pdf
 !PC-Health-Desk-DEMO.html
 !PC-Health-Desk-Showcase.html
 !tests/showcase.html

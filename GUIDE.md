@@ -1,6 +1,6 @@
 # PC Health Desk user and technical guide
 
-**Version 5.0.0 · Windows 10/11 x64 target · Python 3.11+**
+**Version 5.2.0 · Windows 10/11 x64 target · Python 3.11+**
 
 Start with [the offline case walkthrough](PC-Health-Desk-Showcase.html). A fictional laptop has recurring stop errors and a space warning. Follow the evidence, explain why a missing ping is inconclusive and see which finding clears on the next visit. Open [the full example report](PC-Health-Desk-DEMO.html) for the ranked findings and all 16 checks. Both pages use fictional data. They have no scripts, external fonts or web requests.
 
@@ -12,8 +12,25 @@ Launch **PC-Health-Desk.exe** from Start or the portable folder. You can also ru
 2. **Run scan** starts a background worker. The progress bar advances as checks finish. **Stop scan** waits for the active check, discards the incomplete run and preserves the previous complete session. Navigating away does not cancel the scan.
 3. **Diagnostics** displays the evidence for each check. **Findings** explains priority, confidence, alternative explanations, how to verify changes and which sources were unavailable. Wide tables scroll horizontally.
 4. **Settings** includes live monitoring and animation controls. The motion preference initially follows Windows. All settings last for this session. External tests are disabled unless you enable the next-scan prompt and confirm the listed destinations. Choose No for local checks only, or Cancel to return without starting.
-5. Set an existing local **Export folder** in Settings. The default is %LOCALAPPDATA%. **Save report** creates an HTML file and offers to open it. **Save snapshot** on Overview stores a limited JSON record. The GUI writes neither automatically. A new completed scan replaces the previous in-memory scan. Close the app to discard unsaved results.
+5. Set an existing local **Export folder** in Settings. The default is %LOCALAPPDATA%. **HTML** and **PDF** create standalone reports and offer to open them. **Save snapshot** on Overview stores a limited JSON record. These exports are manual. History has its own opt-in folder. A new completed scan replaces the previous in-memory scan. Close the app to discard unsaved results.
 6. **Compare** two snapshots in chronological order, then optionally save a comparison report. The built-in sample pair uses only fictional values. Example mode disables personal file selection in Compare.
+
+### Live monitor
+
+Use the time selector for the last 30 seconds, one minute or five minutes. Expand a chart to inspect it. **Pause charts** freezes the display and **Resume charts** returns to live readings. CPU and memory are percentages. Disk read and write rates are aggregate physical disk activity in MiB/s. The disk sampler runs while the monitor is in use. Missing counters can leave gaps. A gap cannot establish that the drive was idle. Charts are held in memory and do not start a diagnostic scan.
+
+### Scan history
+
+1. Open **History** and choose **Enable for this session**. If you already completed a scan, choose **Add last completed scan** to include it. Future completed scans save limited snapshots while enabled.
+2. Select a trend and inspect a point. Compare two visits to see which warnings cleared, which persisted and which lost evidence. Open the example to explore eight fictional scans separately.
+3. **Open folder** shows `%LOCALAPPDATA%\PC Health Desk\History`. Keep these files private. Each `.phd.json` file contains the scan time, check summaries and selected measurements. The app stores no machine identifier, so keep snapshots from different PCs separate. A snapshot cannot reconstruct the full PDF or HTML report.
+4. Saving pauses at 100 snapshots. Move older files to a private local archive and select **Refresh**. **Turn off** stops future saves. Existing files survive closing the app and uninstalling. Enable history again in later sessions to continue.
+
+### Appearance and release notifications
+
+Choose the light or dark theme and adjust animation in **Settings**. The moving hardware drawings are illustrations. Use the evidence tables for actual readings.
+
+Notifications start off. **Check once** requests the latest release after confirmation. **Notify this session** checks immediately and every six hours until you stop notifications or quit. This contacts `api.github.com` over HTTPS for this project's public release metadata. GitHub can see the connection address. The request contains no scan, history or report data. You decide whether to visit the release and install it. This permission is separate from the diagnostic connectivity prompt.
 
 ### Command-line use
 
@@ -122,7 +139,7 @@ Use the setup instructions above to build both executables in `dist` first. The 
 ~~~powershell
 & makensis.exe .\installer\setup.nsi
 if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
-Get-FileHash .\dist\PC-Health-Desk-Setup-5.0.0-x64.exe -Algorithm SHA256
+Get-FileHash .\dist\PC-Health-Desk-Setup-5.2.0-x64.exe -Algorithm SHA256
 ~~~
 
 The installer packages the desktop app, CLI, licence notices, README, this guide, the example images, two HTML examples and their two fictional snapshots. A standard installation uses the current account's local Programs folder, Start menu and Installed apps entry. No scan runs during setup. To update the same installation, close the scanner before running setup. Uninstallation removes only the installed files and shortcuts. Reports are retained.
@@ -131,7 +148,7 @@ For release testing, use a fresh, nondefault directory with the NSIS `/D=` switc
 
 ~~~powershell
 $Stage = Join-Path $PWD ("build\test-" + [guid]::NewGuid())
-$Setup = '.\dist\PC-Health-Desk-Setup-5.0.0-x64.exe'
+$Setup = '.\dist\PC-Health-Desk-Setup-5.2.0-x64.exe'
 $Process = Start-Process -FilePath $Setup -ArgumentList "/S /D=$Stage" -PassThru -Wait -WindowStyle Hidden
 if ($Process.ExitCode -ne 0) { throw 'Staging failed' }
 & "$Stage\PC-Health-Desk-CLI.exe" --compare "$Stage\examples\DEMO-before.phd.json" "$Stage\examples\DEMO-after.phd.json"
@@ -293,6 +310,11 @@ Only failure across all three DNS or HTTPS paths raises a low-confidence connect
 pc-health-desk/
   gui.py                     Desktop entry point and example mode
   desktop/                   Qt desktop components
+    hardware.py              Animated diagnostic illustrations
+    live.py                  Resource charts and Windows disk counters
+    history.py               Local snapshots, timeline and trends
+    pdf_report.py            Paginated PDF export
+    releases.py              Optional GitHub release checks
     __init__.py              Package marker
     graphics.py              Icons, circuit illustration, transitions and charts
     brand.ico                Windows application icon
@@ -406,7 +428,7 @@ The standard library handles JSON, timestamps, subprocess timeouts, escaping and
 
 ### Automated coverage
 
-The Windows 11 x64 test host passed all **187 tests** with Python 3.13.2 and PySide6 Essentials 6.9.3. Without the desktop packages, eight Qt tests are skipped. Counts below describe test cases. They do not estimate the proportion of all possible Windows configurations covered.
+The Windows 11 x64 test host passed all **216 tests** with Python 3.13.2 and PySide6 Essentials 6.9.3. Without the desktop packages, 37 Qt tests are skipped. Counts below describe test cases. They do not estimate the proportion of all possible Windows configurations covered.
 
 | Area | Cases | Examples |
 | --- | ---: | --- |
@@ -417,12 +439,13 @@ The Windows 11 x64 test host passed all **187 tests** with Python 3.13.2 and PyS
 | External connectivity | 11 | Mocked resolver, TLS, HTTP, ICMP, deadlines and refusal paths |
 | Snapshots and CLI | 13 | Consent, input validation, local paths, comparison and loss of evidence |
 | Desktop and progress | 10 | Compact navigation, animation, cancellation, local exports and consent |
+| Live charts, history, PDFs, themes and release checks | 29 | Counter gaps, opt-in behaviour, limits, pagination, consent and version parsing |
 | Shared reporting and transport | 14 | Redaction, HTML escaping, ranking, failures and unique output |
 
 ### Separate live and packaged checks
 
 - **Ordinary account.** Offline Python and packaged scans agreed on ranked findings, stable evidence and table headings. Both produced all 16 sections and five rows in each process ranking. Dynamic readings can change between samples. Ordinary scans skipped the external check and saved no snapshot.
 - **Executable.** The GUI and CLI are separate one-file x64 builds. Each uses the asInvoker manifest. The local packaging environment passed its dependency check. Comparison of the fictional pair worked in Python and the EXE.
-- **Installer.** Staged, reinstalled and uninstalled in an isolated local folder. Checked installed file contents and used the fictional comparison. An unrelated file survived removal. The standard Start menu shortcuts, Installed apps registration and interactive wizard have not been verified on a clean Windows desktop.
-- **Visual review.** Inspected the desktop dashboard, live progress, example results, settings and comparison views. The browser walkthrough was also reviewed in Edge. All examples in the repository are fictional.
+- **Installer.** Staged, reinstalled and uninstalled in an isolated local folder. Checked installed file contents and used the fictional comparison. An unrelated file survived removal. See [Clean Windows installation](https://github.com/MichaelWalshe34/PC-Health-Desk/actions/workflows/windows-install.yml) for separate release checks of the default install location, shortcuts, uninstall registration and file preservation on Windows Server. The workflow uses silent setup. The interactive wizard is unverified.
+- **Visual review.** Inspected both themes, live charts, scan history, the dashboard, example results, settings, comparison views and the eight-page example PDF. The browser walkthrough was also reviewed in Edge. All examples in the repository are fictional.
 - **Limits.** Wi-Fi bars, measured startup delays, battery telemetry, SMART attributes, fan speeds, verified bugchecks and recent minidumps were exercised with synthetic inputs. Hardware support and permissions vary. Windows 10, Explorer double-click behaviour and paper printing were not exercised live. The application, CLI and installer are unsigned.

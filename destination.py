@@ -88,8 +88,9 @@ def location(path: Path, requested: str | None) -> str:
     return "$OutputDir\\" + path.name + "  ($OutputDir is the folder passed to --output-dir)"
 
 
-def save(directory: Path, content: str, scan: datetime, *, kind="report") -> Path:
+def save(directory: Path, content: str | bytes, scan: datetime, *, kind="report") -> Path:
     prefix, extension = {"report": ("PC-Health-Desk", ".html"),
+                         "pdf": ("PC-Health-Desk", ".pdf"),
                          "snapshot": ("PC-Health-Desk", ".phd.json"),
                          "comparison": ("PC-Health-Desk-Changes", ".html")}[kind]
     stem = prefix + scan.astimezone().strftime("_%Y-%m-%d_%H-%M-%S")
@@ -98,7 +99,8 @@ def save(directory: Path, content: str, scan: datetime, *, kind="report") -> Pat
         path = directory / f"{stem}{suffix}{extension}"
         try:
             # The OS atomically rejects an existing name, even during simultaneous runs.
-            with path.open("x", encoding="utf-8") as handle:
+            binary = isinstance(content, bytes)
+            with path.open("xb" if binary else "x", encoding=None if binary else "utf-8") as handle:
                 handle.write(content)
             return path
         except FileExistsError:

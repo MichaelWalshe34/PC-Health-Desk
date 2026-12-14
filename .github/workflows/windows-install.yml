@@ -1,0 +1,62 @@
+name: Clean Windows installation
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version without a leading v
+        required: true
+        type: string
+      sha256:
+        description: Expected SHA-256 of the setup executable
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - name: Validate and install the published Windows build
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$' -or $env:EXPECTED -notmatch '^[a-fA-F0-9]{64}$') { throw 'Invalid inputs' }
+          $asset = "PC-Health-Desk-Setup-$env:VERSION-x64.exe"
+          $file = Join-Path $env:RUNNER_TEMP $asset
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$env:VERSION/$asset"
+          Invoke-WebRequest $url -OutFile $file -TimeoutSec 90
+          if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $env:EXPECTED) { throw 'Installer checksum mismatch' }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\PC Health Desk'
+          $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'PC Health Desk'
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PCHealthDesk'
+          if ((Test-Path $app) -or (Test-Path $menu) -or (Test-Path $key)) { throw 'Runner not clean' }
+          $process = Start-Process -FilePath $file -ArgumentList '/S' -WindowStyle Hidden -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Install failed $($process.ExitCode)" }
+          if ((Get-ItemProperty $key).DisplayVersion -ne $env:VERSION) { throw 'Uninstall registration missing' }
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($shortcut in 'PC Health Desk','Fictional walkthrough','User guide') {
+            $link = Join-Path $menu "$shortcut.lnk"
+            if (!(Test-Path $link)) { throw "Missing shortcut $shortcut" }
+            $target = $shell.CreateShortcut($link).TargetPath
+            if (!(Test-Path $target)) { throw "Missing target for $shortcut" }
+            if ($shortcut -eq 'PC Health Desk' -and $target -ne "$app\PC-Health-Desk.exe") { throw 'Incorrect GUI shortcut' }
+          }
+          Write-Output 'Installation, three Start menu shortcuts and uninstall registration verified'
+          $cli = Join-Path $app 'PC-Health-Desk-CLI.exe'
+          if ((& $cli --version) -ne $env:VERSION) { throw 'CLI version mismatch' }
+          $result = & $cli --compare "$app\examples\DEMO-before.phd.json" "$app\examples\DEMO-after.phd.json"
+          if ($LASTEXITCODE -ne 0 -or !($result -match 'Still flagged')) { throw 'Example comparison failed' }
+          $testFile = Join-Path $app 'preserve-me.html'
+          Set-Content -LiteralPath $testFile -Value 'example'
+          $remove = Start-Process -FilePath "$app\Uninstall.exe" -ArgumentList '/S' -WindowStyle Hidden -PassThru -Wait
+          if ($remove.ExitCode -ne 0) { throw 'Uninstaller failed' }
+          foreach ($removed in $menu,$key,$cli,"$app\PC-Health-Desk.exe","$app\Uninstall.exe") {
+            if (Test-Path $removed) { throw 'Uninstall left an application component' }
+          }
+          if ((Get-Content -LiteralPath $testFile) -ne 'example') { throw 'User file removed' }
+          Write-Output 'Example comparison, uninstall and preservation of a test report verified'
