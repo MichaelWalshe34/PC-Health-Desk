@@ -5,6 +5,7 @@ from pathlib import PureWindowsPath
 import re
 
 from destination import attributes, destination
+from report import DEMO
 from results import Check, Table, local_time
 
 FORMAT = "pc-health-desk/1"
@@ -171,3 +172,36 @@ def compare(before: dict, after: dict) -> list[Table]:
 
 def period(before: dict, after: dict) -> str:
     return local_time(validate(before)) + " → " + local_time(validate(after))
+
+
+def comparison_details(before: dict, after: dict):
+    """Keep the displayed comparison and its clipboard text together."""
+    tables = compare(before, after)
+    interval = period(before, after)
+    lines = ["PC Health Desk · Ticket summary", interval]
+    if before["demo"]:
+        lines.insert(0, DEMO)
+    for table in tables:
+        if table.title == "Coverage changes":
+            continue
+        for name, old, new, *note in table.rows:
+            if name != NAMES["bugchecks"]:
+                assessment = f" ({note[0]})" if note else ""
+                lines.append(f"- {name}: {old} → {new}{assessment}")
+    if not tables:
+        lines.append("No alerts or meaningful changes in the saved fields.")
+
+    first, last = before["checks"], after["checks"]
+    crashes = "Crash and shutdown history"
+    counts = [reading("bugchecks", checks[crashes]["metrics"].get("bugchecks"))
+              for checks in (first, last)]
+    lines.append(f"- {NAMES['bugchecks']}: {counts[0]} → {counts[1]}")
+    if any(row[crashes]["metrics"].get("bugchecks") for row in (first, last)):
+        lines.append("Window totals cannot establish recurrence. Check event timestamps for new crashes.")
+    for name in FIELDS:
+        old, new = first[name]["coverage"], last[name]["coverage"]
+        if old != "Complete" or new != "Complete":
+            state = new if old == new else f"{old} → {new}"
+            lines.append(f"- Coverage · {name}: {state}")
+    lines.append("Confirm both scans came from the same PC and verify symptoms before closing.")
+    return tables, interval, before["demo"], "\n".join(lines)

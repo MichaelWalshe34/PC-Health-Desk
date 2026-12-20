@@ -753,7 +753,8 @@ class Window(QMainWindow):
         results, layout = box(gap=12)
         body.addWidget(results)
         if self.comparison:
-            tables, interval, fake = self.comparison
+            shown = self.comparison
+            tables, interval, fake, ticket = shown
             if fake:
                 layout.addWidget(label("DEMO   /   FICTIONAL SNAPSHOTS", 12, AMBER, 700))
             layout.addWidget(label(interval, 14, DIM, wrap=True))
@@ -761,7 +762,28 @@ class Window(QMainWindow):
                 self.table(layout, table)
             if not tables:
                 layout.addWidget(label("No alerts or meaningful changes in the saved fields.", wrap=True))
-            row(layout, button("Save comparison", lambda: self.export("comparison"), "save"), None)
+
+            def copy_ticket():
+                if self.comparison is not shown:
+                    return
+                try:
+                    clipboard = QApplication.clipboard()
+                    if clipboard is None:
+                        raise RuntimeError
+                    clipboard.setText(ticket)
+                    if clipboard.text() != ticket:
+                        raise RuntimeError
+                except (RuntimeError, OSError):
+                    copy_btn.setText("Copy ticket summary")
+                    copy_btn.setAccessibleDescription("")
+                    QMessageBox.warning(self, "Copy failed", "Clipboard unavailable. Please try again.")
+                    return
+                copy_btn.setText("Ticket summary copied")
+                copy_btn.setAccessibleDescription("Copied to clipboard. Review before sharing.")
+
+            copy_btn = button("Copy ticket summary", copy_ticket)
+            copy_btn.setToolTip("Copy plain text to the system clipboard. Review before sharing.")
+            row(layout, button("Save comparison", lambda: self.export("comparison"), "save"), copy_btn, None)
         else:
             layout.addWidget(label("After a scan, choose Save snapshot on Overview. Keep both files in a private local folder.", 14, DIM, wrap=True))
         body.addStretch()
@@ -773,7 +795,7 @@ class Window(QMainWindow):
                 first, last = example_pair()
             else:
                 first, last = (snapshots.load_snapshot(path) for path in self.compare_paths)
-            self.comparison = snapshots.compare(first, last), snapshots.period(first, last), first["demo"]
+            self.comparison = snapshots.comparison_details(first, last)
         except (OSError, ValueError, RecursionError, OverflowError):
             QMessageBox.warning(self, "Cannot compare", "Select two valid local .phd.json files, older first. "
                                 "Keep demo and real files separate. Avoid sync folders and links.")
@@ -786,7 +808,7 @@ class Window(QMainWindow):
             if cloud:
                 raise ValueError
             if kind == "comparison":
-                content = comparison_html(*self.comparison)
+                content = comparison_html(*self.comparison[:3])
                 stamp = datetime.now(timezone.utc)
             else:
                 checks, stamp, elapsed = self.session

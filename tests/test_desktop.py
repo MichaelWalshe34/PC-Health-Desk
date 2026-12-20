@@ -64,6 +64,27 @@ class DesktopTests(unittest.TestCase):
                 return
         self.fail("The worker did not return")
 
+    def test_copy_ticket_and_invalidate_on_edit(self):
+        from PySide6.QtWidgets import QLineEdit, QPushButton
+        w = self.window
+        w.read_pair(True)
+        copy = next(b for b in w.page.findChildren(QPushButton) if b.text() == "Copy ticket summary")
+        with patch("desktop.window.QApplication.clipboard") as get_clipboard:
+            clipboard = get_clipboard.return_value
+            clipboard.text.return_value = ""
+            with patch.object(QMessageBox, "warning") as warning:
+                copy.click()
+                warning.assert_called_once()
+            clipboard.text.return_value = w.comparison[3]
+            copy.click()
+            clipboard.setText.assert_called_with(w.comparison[3])
+            self.assertIn("copied", copy.text())
+            w.page.findChild(QLineEdit).setText("different.phd.json")
+            self.assertIsNone(w.comparison)
+            clipboard.reset_mock()
+            copy.click()
+            clipboard.setText.assert_not_called()
+
     def test_example_restore_and_no_live_scan(self):
         w = self.window
         prior = (examples(), SCAN, 1)

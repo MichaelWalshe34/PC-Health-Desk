@@ -1,6 +1,6 @@
 # PC Health Desk user and technical guide
 
-**Version 5.2.0 · Windows 10/11 x64 target · Python 3.11+**
+**Version 5.3.0 · Windows 10/11 x64 target · Python 3.11+**
 
 Start with [the offline case walkthrough](PC-Health-Desk-Showcase.html). A fictional laptop has recurring stop errors and a space warning. Follow the evidence, explain why a missing ping is inconclusive and see which finding clears on the next visit. Open [the full example report](PC-Health-Desk-DEMO.html) for the ranked findings and all 16 checks. Both pages use fictional data. They have no scripts, external fonts or web requests.
 
@@ -14,6 +14,12 @@ Launch **PC-Health-Desk.exe** from Start or the portable folder. You can also ru
 4. **Settings** includes live monitoring and animation controls. The motion preference initially follows Windows. All settings last for this session. External tests are disabled unless you enable the next-scan prompt and confirm the listed destinations. Choose No for local checks only, or Cancel to return without starting.
 5. Set an existing local **Export folder** in Settings. The default is %LOCALAPPDATA%. **HTML** and **PDF** create standalone reports and offer to open them. **Save snapshot** on Overview stores a limited JSON record. These exports are manual. History has its own opt-in folder. A new completed scan replaces the previous in-memory scan. Close the app to discard unsaved results.
 6. **Compare** two snapshots in chronological order, then optionally save a comparison report. The built-in sample pair uses only fictional values. Example mode disables personal file selection in Compare.
+
+### Copy a ticket summary
+
+Open **Compare** and select **Try sample pair**, compare two saved files, or compare two scans from **History**. Select **Copy ticket summary** and review the text before pasting it into an authorised ticket. Windows clipboard history or sync may retain a copy. The app sends nothing to a ticket service.
+
+The sample shows 20 GiB and 42 GiB free. The space warning cleared. Both scans counted two stop errors in their respective time windows. Those counts alone cannot tell you whether any new crashes occurred. Check the event timestamps before closing the ticket.
 
 ### Live monitor
 
@@ -139,7 +145,7 @@ Use the setup instructions above to build both executables in `dist` first. The 
 ~~~powershell
 & makensis.exe .\installer\setup.nsi
 if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
-Get-FileHash .\dist\PC-Health-Desk-Setup-5.2.0-x64.exe -Algorithm SHA256
+Get-FileHash .\dist\PC-Health-Desk-Setup-5.3.0-x64.exe -Algorithm SHA256
 ~~~
 
 The installer packages the desktop app, CLI, licence notices, README, this guide, the example images, two HTML examples and their two fictional snapshots. A standard installation uses the current account's local Programs folder, Start menu and Installed apps entry. No scan runs during setup. To update the same installation, close the scanner before running setup. Uninstallation removes only the installed files and shortcuts. Reports are retained.
@@ -148,7 +154,7 @@ For release testing, use a fresh, nondefault directory with the NSIS `/D=` switc
 
 ~~~powershell
 $Stage = Join-Path $PWD ("build\test-" + [guid]::NewGuid())
-$Setup = '.\dist\PC-Health-Desk-Setup-5.2.0-x64.exe'
+$Setup = '.\dist\PC-Health-Desk-Setup-5.3.0-x64.exe'
 $Process = Start-Process -FilePath $Setup -ArgumentList "/S /D=$Stage" -PassThru -Wait -WindowStyle Hidden
 if ($Process.ExitCode -ne 0) { throw 'Staging failed' }
 & "$Stage\PC-Health-Desk-CLI.exe" --compare "$Stage\examples\DEMO-before.phd.json" "$Stage\examples\DEMO-after.phd.json"
@@ -428,7 +434,7 @@ The standard library handles JSON, timestamps, subprocess timeouts, escaping and
 
 ### Automated coverage
 
-The Windows 11 x64 test host passed all **216 tests** with Python 3.13.2 and PySide6 Essentials 6.9.3. Without the desktop packages, 37 Qt tests are skipped. Counts below describe test cases. They do not estimate the proportion of all possible Windows configurations covered.
+The Windows 11 x64 test host passed all **220 tests** with Python 3.13.2 and PySide6 Essentials 6.9.3. Without the desktop packages, 38 Qt tests are skipped. Counts below describe test cases. They do not estimate the proportion of all possible Windows configurations covered.
 
 | Area | Cases | Examples |
 | --- | ---: | --- |
@@ -437,12 +443,12 @@ The Windows 11 x64 test host passed all **216 tests** with Python 3.13.2 and PyS
 | Event history, devices, updates, Defender, integrity and services | 51 | Grouping, restart flags, stale evidence, optional services |
 | Startup and adapters | 19 | Private labels, missing timings, delay boundary, uncertain links and signal |
 | External connectivity | 11 | Mocked resolver, TLS, HTTP, ICMP, deadlines and refusal paths |
-| Snapshots and CLI | 13 | Consent, input validation, local paths, comparison and loss of evidence |
-| Desktop and progress | 10 | Compact navigation, animation, cancellation, local exports and consent |
+| Snapshots and CLI | 16 | Ticket summaries, consent, input validation, local paths, comparison and loss of evidence |
+| Desktop and progress | 11 | Clipboard feedback, compact navigation, animation, cancellation, local exports and consent |
 | Live charts, history, PDFs, themes and release checks | 29 | Counter gaps, opt-in behaviour, limits, pagination, consent and version parsing |
 | Shared reporting and transport | 14 | Redaction, HTML escaping, ranking, failures and unique output |
 
-### Separate live and packaged checks
+### Previous v5.2 live and packaged checks
 
 - **Ordinary account.** Offline Python and packaged scans agreed on ranked findings, stable evidence and table headings. Both produced all 16 sections and five rows in each process ranking. Dynamic readings can change between samples. Ordinary scans skipped the external check and saved no snapshot.
 - **Executable.** The GUI and CLI are separate one-file x64 builds. Each uses the asInvoker manifest. The local packaging environment passed its dependency check. Comparison of the fictional pair worked in Python and the EXE.

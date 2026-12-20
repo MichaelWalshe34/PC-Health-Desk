@@ -277,7 +277,7 @@ def _trends(window, body, scans):
         if start == end:
             return
         old, new = scans[start], scans[end]
-        window.comparison = snapshots.compare(old, new), snapshots.period(old, new), window.demo
+        window.comparison = snapshots.comparison_details(old, new)
         window.compare_paths = ["", ""]
         window.navigate("Compare")
 

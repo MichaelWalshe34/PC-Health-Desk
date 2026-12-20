@@ -6,13 +6,15 @@
 
 ![PC Health Desk dashboard showing a completed fictional scan, resource charts and two prioritised findings](docs/desktop.png)
 
+**New in v5.3**  Compare two snapshots and select **Copy ticket summary** to paste findings, measurement changes and evidence limits into a support ticket.
+
 ## Get started
 
 1. Run the [Windows installer][installer] with your normal Windows account, then open **PC Health Desk** from Start. For portable use, extract the [ZIP][portable] and launch **PC-Health-Desk.exe**.
 2. Choose **Try example** to explore a fictional support case without scanning your PC. You’ll see a low-space warning clear on the second visit while a recurring stop error still needs investigation.
 3. When you’re ready, click **Run scan**. Open **Findings** for priorities and next steps, then use **Diagnostics** to inspect the underlying measurements. Select **PDF** or **HTML** to keep a copy.
 
-The packaged app includes Python and Qt and runs without administrator access. Version 5.2.0 was tested on Windows 11 x64. Windows 10 x64 is a compatibility target. The installer and executables are unsigned. SHA-256 checksums are listed on the [release page][release]. Close PC Health Desk before upgrading.
+The packaged app includes Python and Qt and runs without administrator access. The v5.3.0 test suite passed on Windows 11 x64. Windows 10 x64 is a compatibility target. The installer and executables are unsigned. SHA-256 checksums are listed on the [release page][release]. Close PC Health Desk before upgrading.
 
 ## What you can do
 
@@ -47,10 +49,10 @@ To report a problem, include the app version, Windows version, affected check an
 
 The desktop uses PySide6 Essentials. Its motion follows the [Python GUIs animation tutorial][animation] and [Microsoft’s Windows motion guidance][motion]. See the [third-party notices](licenses/NOTICE.txt) for dependencies and licences.
 
-[installer]: https://github.com/MichaelWalshe34/PC-Health-Desk/releases/download/v5.2.0/PC-Health-Desk-Setup-5.2.0-x64.exe
-[portable]: https://github.com/MichaelWalshe34/PC-Health-Desk/releases/download/v5.2.0/PC-Health-Desk-Portable.zip
-[sample]: https://github.com/MichaelWalshe34/PC-Health-Desk/releases/download/v5.2.0/PC-Health-Desk-DEMO.pdf
-[release]: https://github.com/MichaelWalshe34/PC-Health-Desk/releases/tag/v5.2.0
+[installer]: https://github.com/MichaelWalshe34/PC-Health-Desk/releases/download/v5.3.0/PC-Health-Desk-Setup-5.3.0-x64.exe
+[portable]: https://github.com/MichaelWalshe34/PC-Health-Desk/releases/download/v5.3.0/PC-Health-Desk-Portable.zip
+[sample]: https://github.com/MichaelWalshe34/PC-Health-Desk/releases/download/v5.3.0/PC-Health-Desk-DEMO.pdf
+[release]: https://github.com/MichaelWalshe34/PC-Health-Desk/releases/tag/v5.3.0
 [issues]: https://github.com/MichaelWalshe34/PC-Health-Desk/issues
 [animation]: https://www.pythonguis.com/tutorials/pyside6-animated-widgets/
 [motion]: https://learn.microsoft.com/en-us/windows/apps/design/motion/timing-and-easing
